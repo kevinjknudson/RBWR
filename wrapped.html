@@ -206,7 +206,7 @@ p{margin:0}.lede{font-size:clamp(16px,4.6cqw,21px);line-height:1.3;font-weight:6
 .t2 .l i{width:9px;height:9px;border-radius:3px;display:block;flex:none}
 .t2 .v{font-family:"InterD";font-weight:900;font-size:18px;letter-spacing:-.04em;line-height:1;margin-top:5px;white-space:nowrap}
 .t2 .v .dash{font-size:.55em}
-.t2 .s{font-size:11px;font-weight:700;opacity:.6;margin-top:3px}
+.t2 .l .cpc{font-weight:700;opacity:.6;margin-left:1px}.rg.r3 .t2 .l{font-size:10px;gap:4px;letter-spacing:-.02em}#s-26 .rg.r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr)}.rg.r3 .t2{padding-left:8px;padding-right:8px}#s-26{padding-top:42px;padding-bottom:12px}#s-26 .rg{gap:6px}#s-26 .t2{padding-top:6px;padding-bottom:7px}.t2 .s{font-size:11px;font-weight:700;opacity:.6;margin-top:3px}
 .rg.r3{grid-template-columns:repeat(3,1fr)}.t2.w4{grid-column:span 4;display:flex;align-items:center;gap:12px;padding:9px 12px}
 .t2.w4 .v{font-size:26px;margin:0;display:flex;align-items:center;gap:10px;flex:1}.t2.w4 .l{flex:none}
 .t2.w4 .l{font-size:13px}
@@ -459,7 +459,8 @@ function renderBoard(kind){
  let h=`<div class="rg">${tile("Group","Overall",g,"#0B0B0C",true)}${pp.map(x=>tile(x.n,x.n,x.r,COL[x.n])).join("")}</div>`;
  const S=S0.sel==="Group"?a:a.filter(p=>p.n===S0.sel);
  const mini=(l,r,col)=>`<div class="t2 nc"><div class="l"><i style="background:${col}"></i>${l}</div><div class="v">${r.n?fmt(r):"–"}</div><div class="s">${r.n?r.pct+"%":""}</div></div>`;
- if(!isAll){const T=S.filter(p=>p.cat);h+=`<div class="rg r3">${CATS.map(([c,d,bg])=>mini(c,rec(T.filter(p=>p.cat===c)),bg==="#FFFFFF"?"#9a9484":bg)).join("")}</div>`}
+ const minc=(l,r,col)=>`<div class="t2 nc"><div class="l"><i style="background:${col}"></i>${l}${r.n?`<span class="cpc">${r.pct}%</span>`:""}</div><div class="v">${r.n?fmt(r):"–"}</div></div>`;
+ if(!isAll){const T=S.filter(p=>p.cat);h+=`<div class="rg r3">${CATS.map(([c,d,bg])=>minc(c,rec(T.filter(p=>p.cat===c)),bg==="#FFFFFF"?"#9a9484":bg)).join("")}</div>`}
  h+=`<div class="rg">${TYPES.map(t=>mini(TL[t],rec(S.filter(p=>p.type===t)),"#0B0B0C")).join("")}</div>`;
  const chart=chartHTML(a,{all:isAll,sel:S0.sel});
  h+=isAll?`<div class="ch2"><h3 style="font-size:22px;margin-top:10px">How close was each parlay?</h3><p class="cap">Each block represents a losing pick sized by how many points it missed by.</p><div class="legend">${NAMES.map(n=>`<span><i style="background:${COL[n]}"></i>${n}</span>`).join("")}</div><div class="chart">${chart}</div></div>`
