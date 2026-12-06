@@ -84,6 +84,16 @@ h1{
   font-size:clamp(58px,13vw,148px);line-height:.86;letter-spacing:-.015em;
   text-transform:uppercase;margin:0;color:var(--bone);
 }
+.h1row{display:flex;align-items:center;gap:clamp(12px,2.4vw,28px);flex-wrap:wrap}
+.wrapbtn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;white-space:nowrap;
+  font-family:var(--mono);font-size:clamp(11px,1.4vw,14px);letter-spacing:.12em;text-transform:uppercase;
+  color:#0D1714;background:#D4F23A;padding:.7em 1.15em;border-radius:999px;font-weight:500;
+  box-shadow:0 0 0 0 rgba(212,242,58,.55);animation:wbp 2.6s ease-in-out infinite;transition:transform .15s}
+.wrapbtn span{font-weight:700}.wrapbtn i{font-style:normal;transition:transform .15s}
+.wrapbtn:hover{transform:translateY(-1px)}.wrapbtn:hover i{transform:translateX(3px)}
+.wrapbtn:focus-visible{outline:2px solid var(--bone);outline-offset:3px}
+@keyframes wbp{50%{box-shadow:0 0 0 7px rgba(212,242,58,0)}}
+@media (prefers-reduced-motion:reduce){.wrapbtn{animation:none}}
 .expand{font-family:var(--wordmark);font-weight:400;line-height:1.05;
   font-size:clamp(14px,2.5vw,27px);text-transform:uppercase;letter-spacing:.02em;
   color:var(--adam);margin-top:12px}
@@ -417,7 +427,7 @@ input[type=search]:focus{outline:2px solid var(--bone);outline-offset:1px}
   </div>
   <div class="wrap hero">
     <div class="kicker">Ross · Adam · AJ · Kev — one lock each, every week since 2020</div>
-    <h1>RBWR</h1>
+    <div class="h1row"><h1>RBWR</h1><a class="wrapbtn" href="wrapped.html" aria-label="Open the 2026 year in review"><span>2026</span> Wrapped <i>&rarr;</i></a></div>
     <div class="expand">Right Bet, Wrong Result</div>
     <div class="statline" id="statline"></div>
     <p class="dek" id="herodek"></p>
