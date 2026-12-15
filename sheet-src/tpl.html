@@ -28,8 +28,8 @@ h1{font-family:InterD,sans-serif;font-weight:900;line-height:.95}
 .seal h1{color:var(--cream);font-size:clamp(38px,12vw,56px);text-transform:uppercase;letter-spacing:-.02em;margin:4px 0 2px}
 .motto{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(20px,6.2vw,28px);color:var(--gold2);margin:0 0 12px;letter-spacing:.01em}
 .sub{margin-top:10px;font-size:13px;color:#B9C3DC;letter-spacing:.04em}
-.tabs{display:flex;gap:6px;margin:18px 0 14px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}.tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;min-width:68px;scroll-snap-align:center;border:0;border-radius:14px;padding:11px 10px;white-space:nowrap;background:#E7E2D2;color:var(--ink);font:800 12px InterW,sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:18px 0 14px}.tab:first-child{grid-column:1/-1}
+.tab{min-width:0;border:0;border-radius:14px;padding:10px 2px;white-space:nowrap;background:#E7E2D2;color:var(--ink);font:800 11px InterW,sans-serif;cursor:pointer;transition:background .15s,color .15s}
 .tab small{display:block;font-weight:600;font-size:10px;opacity:.65;margin-top:2px}
 .tab[aria-selected=true]{background:var(--navy);color:var(--gold2);box-shadow:inset 0 0 0 1.5px var(--gold)}
 .hero{background-color:var(--navy);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(201,162,75,.7);border-radius:22px;padding:18px 18px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;background-image:radial-gradient(circle,rgba(255,255,255,.12) 1.4px,transparent 1.8px);background-size:12px 12px}
@@ -131,7 +131,7 @@ function res(r,g){
   if(r.sp==null)return g==="W"?`Won ${sc}`:`Lost ${sc}`;
   return g==="W"?`${sc} · covered by ${m}`:g==="L"?`${sc} · missed by ${-m}`:`${sc} · push`;
 }
-const tabIn=j=>{const b=document.querySelectorAll(".tab")[j],c=b&&b.parentNode;if(c)c.scrollTo({left:b.offsetLeft-(c.clientWidth-b.offsetWidth)/2,behavior:"auto"})};
+const tabIn=j=>{return;const b=document.querySelectorAll(".tab")[j],c=b&&b.parentNode;if(c)c.scrollTo({left:b.offsetLeft-(c.clientWidth-b.offsetWidth)/2,behavior:"auto"})};
 function renderAll(){
   document.querySelectorAll(".tab").forEach((b,j)=>b.setAttribute("aria-selected",j===0));tabIn(0);
   const all=SEASONS.flatMap(s=>s.picks),t=rec(all),U=units(all),pc=Math.round(100*t.w/(t.w+t.l||1));
@@ -176,6 +176,6 @@ document.getElementById("lbx").onclick=lbc;document.getElementById("lbi").onclic
 document.addEventListener("keydown",e=>{if(e.key==="Escape")lbc()});
 const tabs=document.getElementById("tabs");
 {const b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");const a=rec(SEASONS.flatMap(s=>s.picks));b.innerHTML=`All-time<small>${fmt(a.w,a.l,a.p)}</small>`;b.onclick=()=>render(SEASONS.length);tabs.appendChild(b)}
-SEASONS.forEach((S,i)=>{const b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");b.innerHTML=`${S.label}<small>${rec(S.picks).n?fmt(...Object.values(rec(S.picks)).slice(0,3)):"Upcoming"}</small>`;b.onclick=()=>render(i);tabs.appendChild(b)});
+SEASONS.forEach((S,i)=>{const b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");b.innerHTML=`${S.label}<small>${rec(S.picks).n?fmt(...Object.values(rec(S.picks)).slice(0,3)):"Soon"}</small>`;b.onclick=()=>render(i);tabs.appendChild(b)});
 const h0=SEASONS.findIndex(s=>"#"+s.id===location.hash);render(h0>=0?h0:SEASONS.length);
 </script></body></html>
