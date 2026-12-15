@@ -1,0 +1,66 @@
+name: Bowl results
+
+# Grades the 2026-27 Sheet picks as games finish and rebuilds sheet.html and
+# sheet-data.json (the Home Screen widget reads that file).
+# Runs every 3 hours. It makes no API call unless a pick kicked off 3 hours to
+# 10 days ago and is still ungraded, and then exactly one CFBD call.
+
+on:
+  schedule:
+    - cron: '41 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Report what would be graded without committing'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-picks
+  cancel-in-progress: false
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Grade finished bowl picks
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python3 sheet-src/bowl_update.py --dry-run
+          else
+            python3 sheet-src/bowl_update.py
+          fi
+
+      - name: Commit if changed
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          git config user.name picks-bot
+          git config user.email picks-bot@users.noreply.github.com
+          git add sheet.html sheet-data.json sheet-src/bowl-results-2026.json 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "No new results."
+            exit 0
+          fi
+          git commit -m "Grade finished bowl picks"
+          for attempt in 1 2 3; do
+            if git push; then
+              echo "pushed on attempt $attempt"
+              exit 0
+            fi
+            git pull --rebase --autostash origin main || { echo "rebase failed"; exit 1; }
+          done
+          echo "could not push after 3 attempts"
+          exit 1
