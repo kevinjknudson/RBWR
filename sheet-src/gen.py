@@ -17,7 +17,8 @@ D=[dict(id="2026-27",label="2026–27",mode="stars",img="sheet-img/2026-27.jpg",
    dict(id="2025-26",label="2025–26",mode="stars",img="sheet-img/2025-26.jpg",picks=conv(S25),note="Star play = confidence, 1 to 4 stars. Spreads are the lines on the sheet; ML = moneyline. Times as listed on the sheet (CT)."),
    dict(id="2024-25",label="2024–25",mode="num",img="sheet-img/2024-25.jpg",picks=conv(S24),note="Confidence is the 1 to 4 rating on that year's sheet (higher = more confident). Spreads are the lines on the sheet. Times as listed (CT)."),
    dict(id="2023-24",label="2023–24",mode="num",img="sheet-img/2023-24.jpg",picks=conv(srt(S23)),note="Confidence is the 1 to 5 rating on that year's sheet; each pick was also marked Lock or Lean. Spreads are the lines on the sheet."),
-   dict(id="2022-23",label="2022–23",mode="num",img="sheet-img/2022-23.jpg",picks=conv(srt(S22)),note="That year's list had the pick and spread only, with no confidence ratings.")]
+   dict(id="2022-23",label="2022–23",mode="num",img="sheet-img/2022-23.jpg",picks=conv(srt(S22)),note="That year's list had the pick and spread only, with no confidence ratings."),
+   dict(id="2021-22",label="2021–22",mode="num",img="sheet-img/2021-22.jpg",picks=conv(S21),note="No confidence ratings that year: each pick was a Hammer (the big plays) or a Like. Units are 1u per game. Two picks, Central Michigan and Washington State, never played as listed (Arizona and Sun Bowls canceled) and are left out of the record.")]
 t=open(''+HERE+'/tpl.html').read()
 t=t.replace('/*FONTS*/',open(os.path.join(HERE,'fonts.css')).read()).replace('/*DATA*/',json.dumps(D,ensure_ascii=False))
 t=t.replace('/*BL*/',open(os.path.join(HERE,'bowlkeys.json')).read())
@@ -43,7 +44,7 @@ def at(r):
     h,m=r[1].split(" ")[0].split(":");h=int(h)%12+(12 if r[1].endswith("PM") else 0)
     d=datetime.datetime.fromisoformat(r[0]).replace(hour=h,minute=int(m),tzinfo=datetime.timezone(datetime.timedelta(hours=-6)))
     return int(d.timestamp()*1000)
-allS=[("2026-27",S26),("2025-26",S25),("2024-25",S24),("2023-24",S23),("2022-23",S22)]
+allS=[("2026-27",S26),("2025-26",S25),("2024-25",S24),("2023-24",S23),("2022-23",S22),("2021-22",S21)]
 allr=[r for _,S in allS for r in S]
 feed=dict(season=dict(label="2026-27",**agg(S26)),all=agg(allr),seasons=[dict(label=l,**agg(S)) for l,S in allS],
  picks=[dict(at=at(r),p=r[3],o=r[4],sp=r[5],c=r[6],b=r[2],g=grade(r)[0],m=grade(r)[1],ps=r[7],os=r[8]) for r in sorted(S26,key=at)])

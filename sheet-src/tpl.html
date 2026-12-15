@@ -28,8 +28,8 @@ h1{font-family:InterD,sans-serif;font-weight:900;line-height:.95}
 .seal h1{color:var(--cream);font-size:clamp(38px,12vw,56px);text-transform:uppercase;letter-spacing:-.02em;margin:4px 0 2px}
 .motto{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(20px,6.2vw,28px);color:var(--gold2);margin:0 0 12px;letter-spacing:.01em}
 .sub{margin-top:10px;font-size:13px;color:#B9C3DC;letter-spacing:.04em}
-.tabs{display:flex;gap:5px;margin:18px 0 14px}
-.tab{flex:1;min-width:0;border:0;border-radius:14px;padding:11px 2px;white-space:nowrap;background:#E7E2D2;color:var(--ink);font:800 12px InterW,sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.tabs{display:flex;gap:6px;margin:18px 0 14px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-width:68px;scroll-snap-align:center;border:0;border-radius:14px;padding:11px 10px;white-space:nowrap;background:#E7E2D2;color:var(--ink);font:800 12px InterW,sans-serif;cursor:pointer;transition:background .15s,color .15s}
 .tab small{display:block;font-weight:600;font-size:10px;opacity:.65;margin-top:2px}
 .tab[aria-selected=true]{background:var(--navy);color:var(--gold2);box-shadow:inset 0 0 0 1.5px var(--gold)}
 .hero{background-color:var(--navy);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(201,162,75,.7);border-radius:22px;padding:18px 18px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;background-image:radial-gradient(circle,rgba(255,255,255,.12) 1.4px,transparent 1.8px);background-size:12px 12px}
@@ -57,8 +57,8 @@ h1{font-family:InterD,sans-serif;font-weight:900;line-height:.95}
 .st{font-size:11px;color:#E3A400;white-space:nowrap;letter-spacing:.03em}
 .st.n{color:var(--ink);font-weight:800;background:#F3EFE4;border-radius:8px;padding:2px 7px}
 .chip{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:InterD,sans-serif;font-weight:900;font-size:16px;color:#fff;background:var(--p)}
-.W .chip{background:var(--w)}.L .chip{background:var(--l)}.U .chip{background:#E7E2D2;color:var(--mut);font-size:11px}
-.lk{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--mut)}.lk.Lock{color:var(--g)}
+.W .chip{background:var(--w)}.L .chip{background:var(--l)}.U .chip,.X .chip{background:#E7E2D2;color:var(--mut);font-size:11px}
+.lk{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--mut)}.lk.Lock,.lk.Hammer{color:var(--g)}
 .orig{margin:26px 0 0}.orig h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-style:italic;font-weight:700;font-size:20px;color:var(--navy);display:flex;align-items:center;gap:10px}.orig h2:before,.orig h2:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}.orig h2:after{transform:scaleX(-1)}
 .orig button{display:block;width:100%;margin-top:12px;padding:8px;border:0;border-radius:14px;background:var(--navy);box-shadow:inset 0 0 0 1.5px var(--gold);cursor:zoom-in}
 .orig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff}
@@ -115,7 +115,7 @@ const BL=/*BL*/;
 const bl=n=>BL[n]?`<img class="bi" src="sheet-img/bowls/${BL[n]}.webp" alt="" loading="lazy" onerror="this.remove()">`:"";
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const sgn=n=>n>0?"+"+n:""+n;
-const grade=r=>{if(r.ps==null)return"U";const v=r.ps-r.os+(r.sp==null?0:r.sp);return v>0?"W":v<0?"L":"P"};
+const grade=r=>{if(r.ot==="X")return"X";if(r.ps==null)return"U";const v=r.ps-r.os+(r.sp==null?0:r.sp);return v>0?"W":v<0?"L":"P"};
 const margin=r=>r.ps-r.os+(r.sp==null?0:r.sp);
 const stars=(c,mode)=>mode==="stars"?"★".repeat(c):"★ "+c;
 const stake=r=>r.c!=null?r.c:1;
@@ -126,12 +126,14 @@ const fmt=(w,l,p)=>p?`${w}–${l}–${p}`:`${w}–${l}`;
 const rec=a=>{let w=0,l=0,p=0;a.forEach(r=>{const g=grade(r);g==="W"?w++:g==="L"?l++:g==="P"&&p++});return{w,l,p,n:w+l+p}};
 function res(r,g){
   if(g==="U")return"Upcoming";
+  if(g==="X")return"Canceled, no action";
   const sc=`${r.ps}–${r.os}${r.ot?" ("+r.ot+")":""}`,m=margin(r);
   if(r.sp==null)return g==="W"?`Won ${sc}`:`Lost ${sc}`;
   return g==="W"?`${sc} · covered by ${m}`:g==="L"?`${sc} · missed by ${-m}`:`${sc} · push`;
 }
+const tabIn=j=>{const b=document.querySelectorAll(".tab")[j],c=b&&b.parentNode;if(c)c.scrollTo({left:b.offsetLeft-(c.clientWidth-b.offsetWidth)/2,behavior:"auto"})};
 function renderAll(){
-  document.querySelectorAll(".tab").forEach((b,j)=>b.setAttribute("aria-selected",j===0));
+  document.querySelectorAll(".tab").forEach((b,j)=>b.setAttribute("aria-selected",j===0));tabIn(0);
   const all=SEASONS.flatMap(s=>s.picks),t=rec(all),U=units(all),pc=Math.round(100*t.w/(t.w+t.l||1));
   let h=`<div class="hero"><div><div class="k">All-time · ${t.n} picks</div><div class="big">${fmt(t.w,t.l,t.p).replace(/–/g,'<span>–</span>')}</div></div><div class="pct">${pc}%<small>${t.n} graded</small></div></div>`;
   h+=`<div class="tiers one"><div class="t u ${uc(U)}"><div class="l">Units, all-time</div><div class="v">${fu(U)}</div></div></div>`;
@@ -147,7 +149,7 @@ function renderAll(){
 function render(i){
   if(i===SEASONS.length)return renderAll();
   const S=SEASONS[i],R=S.picks,t=rec(R);
-  document.querySelectorAll(".tab").forEach((b,j)=>b.setAttribute("aria-selected",j===i+1));
+  document.querySelectorAll(".tab").forEach((b,j)=>b.setAttribute("aria-selected",j===i+1));tabIn(i+1);
   const pc=t.n?Math.round(100*t.w/(t.w+t.l||1)):0;
   let h=`<div class="hero"><div><div class="k">${S.label} · ${R.length} picks</div><div class="big">${t.n?fmt(t.w,t.l,t.p).replace(/–/g,'<span>–</span>'):"0<span>–</span>0"}</div></div>${t.n?`<div class="pct">${pc}%<small>${t.n} of ${R.length} graded</small></div>`:""}</div>`;
   const U=units(R);
@@ -161,7 +163,7 @@ function render(i){
     const g=grade(r);
     h+=`<div class="g ${g}" style="animation-delay:${Math.min(k,12)*25}ms">${lg(r.p)}
     <div><div class="pk">${r.p}<em>${r.sp==null?"ML":sgn(r.sp)}</em></div><div class="mu">vs ${olg(r.o)}${r.o}${r.t&&r.t!=="TBD"?" · "+r.t.replace(" ","").toLowerCase():""}</div>${r.b?`<div class="bw">${bl(r.b)}<span>${r.b}</span></div>`:""}<div class="rs">${res(r,g)}</div></div>
-    <div class="rt">${r.c!=null?`<div class="st ${S.mode==="stars"?"":"n"}">${stars(r.c,S.mode)}</div>`:""}${r.k?`<div class="lk ${r.k}">${r.k}</div>`:""}<div class="chip">${g==="U"?"TBD":g}</div></div></div>`;
+    <div class="rt">${r.c!=null?`<div class="st ${S.mode==="stars"?"":"n"}">${stars(r.c,S.mode)}</div>`:""}${r.k?`<div class="lk ${r.k}">${r.k}</div>`:""}<div class="chip">${g==="U"?"TBD":g==="X"?"–":g}</div></div></div>`;
   });
   if(S.img)h+=`<section class="orig"><h2>The Original Sheet</h2><button type="button" id="ob" aria-label="Open the original ${S.label} sheet full screen"><img src="${S.img}" alt="The original ${S.label} bowl picks sheet" loading="lazy"></button><small>Tap to zoom</small></section>`;
   document.getElementById("out").innerHTML=h;
