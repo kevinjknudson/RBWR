@@ -2,12 +2,12 @@ name: Bowl results
 
 # Grades the 2026-27 Sheet picks as games finish and rebuilds sheet.html and
 # sheet-data.json (the Home Screen widget reads that file).
-# Runs every 3 hours. It makes no API call unless a pick kicked off 3 hours to
+# Runs hourly. It makes no API call unless a pick kicked off 2 hours to
 # 10 days ago and is still ungraded, and then exactly one CFBD call.
 
 on:
   schedule:
-    - cron: '41 */3 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:

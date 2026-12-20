@@ -31,8 +31,8 @@ def main():
     dry = "--dry-run" in sys.argv
     res = json.load(open(RES_PATH)) if os.path.exists(RES_PATH) else {}
     now = datetime.datetime.fromisoformat(os.environ["BOWL_NOW"]) if os.environ.get("BOWL_NOW") else datetime.datetime.now(datetime.timezone.utc)
-    pending = [r for r in S26 if r[0] + "|" + r[3] not in res and kickoff(r) + datetime.timedelta(hours=3) < now < kickoff(r) + datetime.timedelta(days=10)]
-    print(f"{len(pending)} ungraded picks past kickoff + 3h")
+    pending = [r for r in S26 if r[0] + "|" + r[3] not in res and kickoff(r) + datetime.timedelta(hours=2) < now < kickoff(r) + datetime.timedelta(days=10)]
+    print(f"{len(pending)} ungraded picks past kickoff + 2h")
     if not pending:
         return 0
     if "--fixture" in sys.argv:
@@ -44,6 +44,11 @@ def main():
         games = fetch(key)
     print(f"{len(games)} postseason games returned")
     done = []
+    for r in pending:
+        w = {norm(r[3]), norm(r[4])}
+        for g in games:
+            if norm(g.get("homeTeam")) in w or norm(g.get("awayTeam")) in w:
+                print(f"  cfbd: {g.get('homeTeam')} {g.get('homePoints')} - {g.get('awayTeam')} {g.get('awayPoints')} completed={g.get('completed')} start={g.get('startDate')} {g.get('notes') or ''}")
     for g in games:
         hp, ap = g.get("homePoints"), g.get("awayPoints")
         if hp is None or ap is None or g.get("completed") is False:
