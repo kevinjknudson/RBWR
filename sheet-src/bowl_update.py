@@ -11,7 +11,9 @@ Usage: python3 sheet-src/bowl_update.py [--dry-run] [--fixture games.json]
 """
 import json, os, sys, datetime, urllib.request, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
-from enrich import norm
+from enrich import norm as _norm
+def norm(s):  # the sheet writes Miami (FL); CFBD just says Miami
+    return _norm({'miami (fl)': 'Miami', 'miami fl': 'Miami'}.get((s or '').strip().lower(), s))
 exec(open(os.path.join(HERE, "data.py")).read())
 RES_PATH = os.path.join(HERE, "bowl-results-2026.json")
 YEAR = 2026
