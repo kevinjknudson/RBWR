@@ -31,9 +31,13 @@ def fetch(key):
 
 def main():
     dry = "--dry-run" in sys.argv
+    if "--active" in sys.argv:  # exit 0 while any pick is still ungraded and within 10 days of kickoff
+        done = json.load(open(RES_PATH)) if os.path.exists(RES_PATH) else {}
+        now = datetime.datetime.now(datetime.timezone.utc)
+        return 0 if any(r[0] + "|" + r[3] not in done and now < kickoff(r) + datetime.timedelta(days=10) for r in S26) else 1
     res = json.load(open(RES_PATH)) if os.path.exists(RES_PATH) else {}
     now = datetime.datetime.fromisoformat(os.environ["BOWL_NOW"]) if os.environ.get("BOWL_NOW") else datetime.datetime.now(datetime.timezone.utc)
-    pending = [r for r in S26 if r[0] + "|" + r[3] not in res and kickoff(r) + datetime.timedelta(hours=2) < now < kickoff(r) + datetime.timedelta(days=10)]
+    pending = [r for r in S26 if r[0] + "|" + r[3] not in res and kickoff(r) + datetime.timedelta(hours=2) < now < kickoff(r) + datetime.timedelta(days=3)]
     print(f"{len(pending)} ungraded picks past kickoff + 2h")
     if not pending:
         return 0

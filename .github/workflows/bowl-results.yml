@@ -2,8 +2,10 @@ name: Bowl results
 
 # Grades the 2026-27 Sheet picks as games finish and rebuilds sheet.html and
 # sheet-data.json (the Home Screen widget reads that file).
-# Runs hourly. It makes no API call unless a pick kicked off 2 hours to
-# 10 days ago and is still ungraded, and then exactly one CFBD call.
+# Polls every 10 minutes for 5 hours, then dispatches itself again (GitHub's
+# cron alone fires every 4-6 hours, so the hourly schedule is only a safety net).
+# It makes no API call unless a pick kicked off 2 hours to
+# 3 days ago and is still ungraded, and then exactly one CFBD call.
 
 on:
   schedule:
@@ -17,14 +19,16 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
-  group: sync-picks
+  group: bowl-results
   cancel-in-progress: false
 
 jobs:
   grade:
     runs-on: ubuntu-latest
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,33 +38,31 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Grade finished bowl picks
+      - name: Grade finished bowl picks (polls for up to 5 hours, then hands off to a fresh run)
         env:
           CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
-        run: |
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
-            python3 sheet-src/bowl_update.py --dry-run
-          else
-            python3 sheet-src/bowl_update.py
-          fi
-
-      - name: Commit if changed
-        if: ${{ inputs.dry_run != true }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name picks-bot
           git config user.email picks-bot@users.noreply.github.com
-          git add sheet.html sheet-data.json sheet-src/bowl-results-2026.json 2>/dev/null || true
-          if git diff --staged --quiet; then
-            echo "No new results."
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python3 sheet-src/bowl_update.py --dry-run
             exit 0
           fi
-          git commit -m "Grade finished bowl picks"
-          for attempt in 1 2 3; do
-            if git push; then
-              echo "pushed on attempt $attempt"
-              exit 0
+          end=$(( $(date +%s) + 5*3600 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            git pull -q --rebase --autostash origin main || true
+            python3 sheet-src/bowl_update.py || echo "grader error (will retry)"
+            git add sheet.html sheet-data.json sheet-src/bowl-results-2026.json 2>/dev/null || true
+            if ! git diff --staged --quiet; then
+              git commit -q -m "Grade finished bowl picks"
+              for attempt in 1 2 3; do
+                git push -q && { echo "pushed on attempt $attempt"; break; }
+                git pull -q --rebase --autostash origin main || break
+              done
             fi
-            git pull --rebase --autostash origin main || { echo "rebase failed"; exit 1; }
+            python3 sheet-src/bowl_update.py --active || { echo "season finished, stopping"; exit 0; }
+            sleep 600
           done
-          echo "could not push after 3 attempts"
-          exit 1
+          # Scheduled crons are unreliable, so each run starts the next one itself.
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/bowl-results.yml/dispatches" -f ref=main -f 'inputs[dry_run]=false'
